@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChuperChaps | Main</title>
+    <style>
+        /* =========================================================
+               ПОДКЛЮЧЕНИЕ ШРИФТА
+               ========================================================= */
+        @font-face {
+            font-family: 'Bebas Neue';
+            src: url('fonts/bebasneuecyrillic.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* =========================================================
+               НАСТРОЙКИ (меняй здесь!)
+               ========================================================= */
+
+        :root {
+            --top-bar-height: 70px;
+            --top-bar-color: #18130EFF;
+            --fade-speed: 1.0s;
+            --scroll-speed: 0.6s;
+        }
+
+        /* =========================================================
+               ОСНОВНЫЕ СТИЛИ
+               ========================================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            font-family: 'Bebas Neue', 'Segoe UI', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* ---- Фоновые слои (первый блок) ---- */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            background-color: #000;
+        }
+
+        .background-base {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 0;
+        }
+
+        .fragments-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            transition: opacity var(--scroll-speed) ease;
+        }
+
+        .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity var(--fade-speed) ease-in-out;
+        }
+
+        .background-layer.active {
+            opacity: 1;
+        }
+
+        .background-layer.hidden {
+            opacity: 0;
+        }
+
+        /* ---- Черная полоска сверху ---- */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--top-bar-height);
+            background-color: var(--top-bar-color);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .logo img {
+            height: 35px;
+            width: auto;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 70px;
+            left: 0;
+            background: #18130EFF;
+            border-radius: 12px;
+            padding: 10px 0;
+            min-width: 200px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 24px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            border-left: 3px solid transparent;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+        }
+
+        .dropdown-menu a:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border-left-color: #ff6600;
+        }
+
+        .nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+            letter-spacing: 1px;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+        }
+
+        .nav a:hover {
+            color: white;
+        }
+
+        /* =========================================================
+               ПЕРВЫЙ БЛОК
+               ========================================================= */
+        .content-wrapper {
+            position: relative;
+            z-index: 5;
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity var(--scroll-speed) ease;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            width: 90%;
+            max-width: 900px;
+            padding-top: var(--top-bar-height);
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 120px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1;
+            color: white;
+            text-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero .subtitle {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            margin-top: 10px;
+            opacity: 0.9;
+            color: #ffffff;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 4px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero .more-link {
+            display: inline-block;
+            margin-top: 30px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.3);
+            text-decoration: none;
+            pointer-events: auto;
+            transition: color 0.4s ease, text-shadow 0.4s ease;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .hero .more-link:hover {
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            border-bottom-color: transparent;
+        }
+
+        /* =========================================================
+               ВТОРОЙ БЛОК (Обо мне) + ПЕРЕХОД ПОВЕРХ
+               ========================================================= */
+        .second-block {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 5;
+            color: white;
+            padding: 20px;
+            background: transparent;
+        }
+
+        .portfolio-bg {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 50vw;
+            height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .portfolio-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: none;
+        }
+
+        .portfolio-layer.active {
+            opacity: 1;
+        }
+
+        .portfolio-layer.hidden {
+            opacity: 0;
+        }
+
+        /* ПЕРЕХОД ПОВЕРХ ВТОРОГО БЛОКА */
+        .transition-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: url('images/bg2TRANSITION.png') center center / cover no-repeat;
+            pointer-events: none;
+            opacity: 1;
+        }
+
+        .portfolio-content {
+            position: relative;
+            z-index: 2;
+            margin-left: 50vw;
+            padding: 40px;
+            width: 50vw;
+            text-align: left;
+        }
+
+        .portfolio-content h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 60px;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .portfolio-content p {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 24px;
+            font-weight: 300;
+            line-height: 1.6;
+            color: white;
+            text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            max-width: 600px;
+        }
+
+        .portfolio-content p span {
+            color: #8efa13;
+        }
+
+        /* =========================================================
+               ТРЕТИЙ БЛОК (bg2.png + кнопки)
+               ========================================================= */
+        .third-block {
+            width: 100vw;
+            min-height: 100vh;
+            position: relative;
+            z-index: 5;
+            background: url('images/bg2.png') center center / cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: var(--top-bar-height);
+        }
+
+        .third-block .block-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 50px;
+            letter-spacing: 4px;
+            color: white;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+            margin-bottom: 40px;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .btn-3d {
+            display: block;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-3d:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.03);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-3d .icon {
+            display: block;
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .btn-3d .label {
+            display: block;
+            font-size: 18px;
+            font-weight: 300;
+            opacity: 0.7;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .btn-3d.primary {
+            background: rgba(142, 250, 19, 0.15);
+            border-color: rgba(142, 250, 19, 0.3);
+        }
+
+        .btn-3d.primary:hover {
+            background: rgba(142, 250, 19, 0.25);
+            border-color: rgba(142, 250, 19, 0.5);
+        }
+
+        /* =========================================================
+               ФУТЕР (Контакты)
+               ========================================================= */
+        .footer {
+            width: 100vw;
+            min-height: 30vh;
+            background-color: #18130EFF;
+            z-index: 5;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            letter-spacing: 4px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .footer .contact-item {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 8px 0;
+            letter-spacing: 1px;
+        }
+
+        .footer .contact-item span {
+            color: #8efa13;
+        }
+
+        /* ---- Подсказка для скролла ---- */
+        .scroll-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            animation: bounce 2s infinite;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* ---- Адаптивность ---- */
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 0 20px;
+                height: 60px;
+            }
+            .logo img {
+                height: 25px;
+            }
+            .nav {
+                gap: 15px;
+            }
+            .nav a {
+                font-size: 13px;
+            }
+            .dropdown-menu {
+                top: 60px;
+                min-width: 160px;
+            }
+            .dropdown-menu a {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+            .hero h1 {
+                font-size: 60px;
+                letter-spacing: 1px;
+            }
+            .hero .subtitle {
+                font-size: 18px;
+                letter-spacing: 3px;
+            }
+            .hero .more-link {
+                font-size: 13px;
+                margin-top: 20px;
+            }
+            .portfolio-bg {
+                width: 100vw;
+                height: 50vh;
+            }
+            .portfolio-content {
+                margin-left: 0;
+                width: 100vw;
+                margin-top: 50vh;
+                padding: 20px;
+                text-align: center;
+            }
+            .portfolio-content h2 {
+                font-size: 36px;
+            }
+            .portfolio-content p {
+                font-size: 18px;
+                max-width: 100%;
+            }
+            .third-block .block-title {
+                font-size: 30px;
+            }
+            .btn-3d {
+                padding: 16px 30px;
+                font-size: 18px;
+            }
+            .btn-3d .icon {
+                font-size: 30px;
+            }
+            .btn-3d .label {
+                font-size: 14px;
+            }
+            .footer h2 {
+                font-size: 28px;
+            }
+            .footer .contact-item {
+                font-size: 16px;
+            }
+            .scroll-hint {
+                font-size: 11px;
+                bottom: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 40px;
+                letter-spacing: 1px;
+            }
+            .hero .subtitle {
+                font-size: 14px;
+                letter-spacing: 2px;
+            }
+            .hero .more-link {
+                font-size: 11px;
+                margin-top: 15px;
+            }
+            .portfolio-content h2 {
+                font-size: 28px;
+            }
+            .portfolio-content p {
+                font-size: 16px;
+            }
+            .third-block .block-title {
+                font-size: 24px;
+            }
+            .btn-3d {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+            .btn-3d .icon {
+                font-size: 24px;
+            }
+            .btn-3d .label {
+                font-size: 12px;
+            }
+            .footer h2 {
+                font-size: 22px;
+            }
+            .footer .contact-item {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ФОН (первый блок) ===== -->
+    <div class="background" id="bgContainer">
+        <div class="background-base" style="background-image: url('images/bg.png');"></div>
+        <div class="fragments-wrapper" id="fragmentsWrapper">
+            <div class="background-layer active" id="bgLayer1" style="background-image: url('images/bg-fragment01.png');"></div>
+            <div class="background-layer hidden" id="bgLayer2"></div>
+        </div>
+    </div>
+
+    <!-- ===== ВЕРХНЯЯ ПОЛОСКА ===== -->
+    <header class="top-bar">
+        <div class="logo" id="logoButton">
+            <img src="images/logo1.png" alt="ChuperChaps" id="logoImage" />
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="#" onclick="scrollToBlock('aboutBlock')">📁 Портфолио</a>
+                <a href="#" onclick="scrollToBlock('aboutBlock')">👤 Обо мне</a>
+                <a href="#" onclick="scrollToBlock('footerBlock')">📬 Контакты</a>
+                <a href="#" onclick="scrollToBlock('thirdBlock')">🎮 3D Модели</a>
+            </div>
+        </div>
+        <nav class="nav">
+            <a href="#" onclick="scrollToBlock('aboutBlock')">Портфолио</a>
+            <a href="#" onclick="scrollToBlock('aboutBlock')">Обо мне</a>
+            <a href="#" onclick="scrollToBlock('footerBlock')">Контакты</a>
+        </nav>
+    </header>
+
+    <!-- ===== ПЕРВЫЙ БЛОК ===== -->
+    <div class="content-wrapper" id="contentWrapper">
+        <section class="hero">
+            <h1>ChuperChaps</h1>
+            <div class="subtitle">3D Artist | Posing &amp; Designer</div>
+            <a href="#" class="more-link" id="scrollButton">Узнать о мне больше &gt;&gt;&gt;</a>
+        </section>
+    </div>
+
+    <!-- ===== ВТОРОЙ БЛОК (Обо мне) + ПЕРЕХОД ПОВЕРХ ===== -->
+    <div class="second-block" id="aboutBlock">
+        <!-- Фоны 11-15 (подложка) -->
+        <div class="portfolio-bg" id="portfolioBg">
+            <div class="portfolio-layer active" id="portfolioLayer1" style="background-image: url('images/bg-fragment11.png');"></div>
+            <div class="portfolio-layer hidden" id="portfolioLayer2"></div>
+        </div>
+        
+        <!-- ПЕРЕХОД ПОВЕРХ (bg2TRANSITION.png) -->
+        <div class="transition-overlay" id="transitionOverlay"></div>
+        
+        <!-- Текст поверх всего -->
+        <div class="portfolio-content">
+            <h2>Обо мне</h2>
+            <p>
+                Привет! Я <span>ChuperChaps</span>.<br />
+                Я профессионально делаю позы для персонажей игры <span>Standoff 2</span>.
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== ТРЕТИЙ БЛОК (bg2.png + кнопки) ===== -->
+    <div class="third-block" id="thirdBlock">
+        <div class="block-title">Мои работы</div>
+        <div class="button-group">
+            <a href="3D.html" class="btn-3d primary">
+                <span class="icon">🎮</span>
+                Осмотр в 3D
+                <span class="label">Интерактивная 3D-модель</span>
+            </a>
+            <a href="portfolio.html" class="btn-3d">
+                <span class="icon">📁</span>
+                Портфолио
+                <span class="label">Все мои работы</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== ФУТЕР (Контакты) ===== -->
+    <div class="footer" id="footerBlock">
+        <h2>Контакты</h2>
+        <div class="contact-item">📱 TG: <span>@ChuperChapsYT</span></div>
+        <div class="contact-item">📧 GMAIL: <span>chuperchaps@gmail.com</span></div>
+    </div>
+
+    <!-- ===== ПОДСКАЗКА ДЛЯ СКРОЛЛА ===== -->
+    <div class="scroll-hint" id="scrollHint">↓ Скролль вниз ↓</div>
+
+    <script>
+        // =========================================================
+        // 0. ПРЕДЗАГРУЗКА
+        // =========================================================
+        const allImages = [
+            'images/bg.png',
+            'images/bg-fragment01.png',
+            'images/bg-fragment02.png',
+            'images/bg-fragment03.png',
+            'images/bg-fragment11.png',
+            'images/bg-fragment12.png',
+            'images/bg-fragment13.png',
+            'images/bg-fragment14.png',
+            'images/bg-fragment15.png',
+            'images/bg2TRANSITION.png',
+            'images/bg2.png',
+            'images/logo1.png',
+            'images/logo2.png'
+        ];
+
+        allImages.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+
+        // =========================================================
+        // 1. ЛОГОТИП
+        // =========================================================
+        const logoImage = document.getElementById('logoImage');
+        const hoverImage = 'images/logo2.png';
+        const originalImage = logoImage.src;
+
+        logoImage.addEventListener('mouseenter', () => {
+            logoImage.src = hoverImage;
+        });
+
+        logoImage.addEventListener('mouseleave', () => {
+            logoImage.src = originalImage;
+        });
+
+        // =========================================================
+        // 2. МЕНЮ
+        // =========================================================
+        const logoButton = document.getElementById('logoButton');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        logoButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            dropdownMenu.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            dropdownMenu.classList.remove('active');
+        });
+
+        dropdownMenu.addEventListener('click', (event) => {
+            event.stopPropagation();
+        });
+
+        // =========================================================
+        // 3. ПЕРВЫЙ БЛОК: ПЛАВНАЯ СМЕНА (01-03)
+        // =========================================================
+        const bgImages = ['images/bg-fragment01.png', 'images/bg-fragment02.png', 'images/bg-fragment03.png'];
+        let currentIndex = 0;
+        const layer1 = document.getElementById('bgLayer1');
+        const layer2 = document.getElementById('bgLayer2');
+
+        layer2.style.backgroundImage = `url('${bgImages[1]}')`;
+
+        function switchBackground() {
+            const nextIndex = (currentIndex + 1) % bgImages.length;
+            const activeLayer = layer1.classList.contains('active') ? layer1 : layer2;
+            const hiddenLayer = layer1.classList.contains('active') ? layer2 : layer1;
+            
+            hiddenLayer.style.backgroundImage = `url('${bgImages[nextIndex]}')`;
+            hiddenLayer.classList.remove('hidden');
+            hiddenLayer.classList.add('active');
+            activeLayer.classList.remove('active');
+            activeLayer.classList.add('hidden');
+            currentIndex = nextIndex;
+        }
+        setInterval(switchBackground, 1200);
+
+        // =========================================================
+        // 4. ВТОРОЙ БЛОК: РЕЗКАЯ СМЕНА (11-15)
+        // =========================================================
+        const portfolioImages = [
+            'images/bg-fragment11.png',
+            'images/bg-fragment12.png',
+            'images/bg-fragment13.png',
+            'images/bg-fragment14.png',
+            'images/bg-fragment15.png'
+        ];
+        let portfolioIndex = 0;
+        const pLayer1 = document.getElementById('portfolioLayer1');
+        const pLayer2 = document.getElementById('portfolioLayer2');
+
+        pLayer2.style.backgroundImage = `url('${portfolioImages[1]}')`;
+
+        function switchPortfolioBg() {
+            const nextIndex = (portfolioIndex + 1) % portfolioImages.length;
+            const activeLayer = pLayer1.classList.contains('active') ? pLayer1 : pLayer2;
+            const hiddenLayer = pLayer1.classList.contains('active') ? pLayer2 : pLayer1;
+            
+            hiddenLayer.style.backgroundImage = `url('${portfolioImages[nextIndex]}')`;
+            hiddenLayer.classList.remove('hidden');
+            hiddenLayer.classList.add('active');
+            activeLayer.classList.remove('active');
+            activeLayer.classList.add('hidden');
+            portfolioIndex = nextIndex;
+        }
+        setInterval(switchPortfolioBg, 1200);
+
+        // =========================================================
+        // 5. СКРОЛЛ + ИСЧЕЗНОВЕНИЕ ПЕРВОГО БЛОКА
+        // =========================================================
+        const contentWrapper = document.getElementById('contentWrapper');
+        const fragmentsWrapper = document.getElementById('fragmentsWrapper');
+        const scrollHint = document.getElementById('scrollHint');
+
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const opacity = Math.max(0, 1 - (scrollY / 200));
+            contentWrapper.style.opacity = opacity;
+            fragmentsWrapper.style.opacity = opacity;
+            
+            scrollHint.style.opacity = scrollY > 100 ? Math.max(0, 1 - (scrollY - 100) / 100) : 1;
+        });
+
+        // =========================================================
+        // 6. КНОПКА "Узнать о мне больше"
+        // =========================================================
+        document.getElementById('scrollButton').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('aboutBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // =========================================================
+        // 7. НАВИГАЦИЯ
+        // =========================================================
+        function scrollToBlock(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (id === 'footerBlock') {
+                    const footer = document.getElementById('footerBlock');
+                    footer.style.transition = 'background-color 0.3s ease';
+                    footer.style.backgroundColor = '#2a241e';
+                    setTimeout(() => {
+                        footer.style.backgroundColor = '#18130EFF';
+                        setTimeout(() => {
+                            footer.style.backgroundColor = '#2a241e';
+                            setTimeout(() => {
+                                footer.style.backgroundColor = '#18130EFF';
+                            }, 300);
+                        }, 300);
+                    }, 300);
+                }
+            }
+            dropdownMenu.classList.remove('active');
+        }
+        window.scrollToBlock = scrollToBlock;
+    </script>
+
+</body>
+</html>
