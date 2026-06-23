@@ -171,7 +171,7 @@
         .dropdown-menu a:hover {
             background: rgba(255, 255, 255, 0.08);
             color: white;
-            border-left-color: #ff6600;
+            border-left-color: #8efa13;
         }
 
         .nav {
@@ -356,6 +356,32 @@
 
         .portfolio-content p span {
             color: #8efa13;
+        }
+
+        /* КНОПКА "Читать далее" */
+        .btn-read-more {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 30px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: white;
+            background: rgba(142, 250, 19, 0.15);
+            border: 2px solid rgba(142, 250, 19, 0.3);
+            border-radius: 30px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-read-more:hover {
+            background: rgba(142, 250, 19, 0.25);
+            border-color: #8efa13;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(142, 250, 19, 0.2);
         }
 
         /* =========================================================
@@ -558,6 +584,10 @@
                 font-size: 18px;
                 max-width: 100%;
             }
+            .btn-read-more {
+                font-size: 14px;
+                padding: 10px 24px;
+            }
             .third-block .block-title {
                 font-size: 30px;
             }
@@ -602,6 +632,10 @@
             .portfolio-content p {
                 font-size: 16px;
             }
+            .btn-read-more {
+                font-size: 12px;
+                padding: 8px 18px;
+            }
             .third-block .block-title {
                 font-size: 24px;
             }
@@ -640,15 +674,15 @@
         <div class="logo" id="logoButton">
             <img src="images/logo1.png" alt="ChuperChaps" id="logoImage" />
             <div class="dropdown-menu" id="dropdownMenu">
-                <a href="#" onclick="scrollToBlock('aboutBlock')">📁 Портфолио</a>
-                <a href="#" onclick="scrollToBlock('aboutBlock')">👤 Обо мне</a>
+                <a href="portfolio.html">📁 Портфолио</a>
+                <a href="about-me.html">👤 Обо мне</a>
                 <a href="#" onclick="scrollToBlock('footerBlock')">📬 Контакты</a>
                 <a href="#" onclick="scrollToBlock('thirdBlock')">🎮 3D Модели</a>
             </div>
         </div>
         <nav class="nav">
-            <a href="#" onclick="scrollToBlock('aboutBlock')">Портфолио</a>
-            <a href="#" onclick="scrollToBlock('aboutBlock')">Обо мне</a>
+            <a href="portfolio.html">Портфолио</a>
+            <a href="about-me.html">Обо мне</a>
             <a href="#" onclick="scrollToBlock('footerBlock')">Контакты</a>
         </nav>
     </header>
@@ -677,9 +711,9 @@
         <div class="portfolio-content">
             <h2>Обо мне</h2>
             <p>
-                Привет! Я <span>ChuperChaps</span>.<br />
-                Я профессионально делаю позы для персонажей игры <span>Standoff 2</span>.
+                Привет! Я <span>ChuperChaps</span> — 3D-художник, специализирующийся на позах персонажей Standoff 2.
             </p>
+            <a href="about-me.html" class="btn-read-more">Читать далее →</a>
         </div>
     </div>
 

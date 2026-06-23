@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Обо мне | ChuperChaps</title>
+    
+    <style>
+        @font-face {
+            font-family: 'Bebas Neue';
+            src: url('fonts/bebasneuecyrillic.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Bebas Neue', 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+        }
+
+        /* ===== ФОН (bg2.png) ===== */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            background: url('images/bg2.png') center center / cover no-repeat;
+        }
+
+        /* ===== СМЕНЯЮЩИЕСЯ ФОНЫ (21-26) ===== */
+        .slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .slide-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+        }
+
+        .slide-layer.active {
+            opacity: 1;
+        }
+
+        .slide-layer.hidden {
+            opacity: 0;
+        }
+
+        /* ===== ФУТАЖ ПОВЕРХ (screen) ===== */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.5;
+        }
+
+        .video-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== КНОПКА НАЗАД ===== */
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        /* ===== КНОПКА МУЗЫКИ ===== */
+        .music-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .music-btn:hover {
+            border-color: #8efa13;
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(142, 250, 19, 0.2);
+        }
+
+        .music-btn.playing {
+            border-color: #8efa13;
+            box-shadow: 0 0 40px rgba(142, 250, 19, 0.3);
+        }
+
+        /* ===== ТЕКСТ СПРАВА ===== */
+        .text-content {
+            position: fixed;
+            top: 50%;
+            right: 15%;
+            transform: translateY(-50%);
+            z-index: 3;
+            color: white;
+            text-align: left;
+            width: 40%;
+            max-width: 700px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 30px 40px;
+            text-shadow: 
+                0 0 80px rgba(0, 0, 0, 0.95),
+                0 0 150px rgba(0, 0, 0, 0.7);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.1) transparent;
+        }
+
+        .text-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .text-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .text-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .text-content h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 70px;
+            letter-spacing: 6px;
+            margin-bottom: 25px;
+            color: white;
+            text-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+        }
+
+        .text-content h1 span {
+            color: #8efa13;
+            text-shadow: 0 0 40px rgba(142, 250, 19, 0.3);
+        }
+
+        .text-content p {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 17px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: #ffffff;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+            margin-bottom: 12px;
+        }
+
+        .text-content p span {
+            color: #8efa13;
+        }
+
+        .text-content .question {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            letter-spacing: 2px;
+            color: #8efa13;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 1200px) {
+            .text-content {
+                width: 45%;
+                right: 5%;
+                padding: 20px 30px;
+            }
+            .text-content h1 {
+                font-size: 55px;
+            }
+            .text-content p {
+                font-size: 15px;
+            }
+            .slideshow {
+                width: 50vw;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .text-content {
+                width: 50%;
+                right: 3%;
+            }
+            .text-content h1 {
+                font-size: 44px;
+                letter-spacing: 3px;
+            }
+            .text-content p {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+            .text-content .question {
+                font-size: 20px;
+            }
+            .slideshow {
+                width: 45vw;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .text-content {
+                width: 90%;
+                right: 5%;
+                top: 55%;
+                transform: translateY(-50%);
+                max-height: 75vh;
+                padding: 20px 25px;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(10px);
+                border-radius: 16px;
+            }
+            .text-content h1 {
+                font-size: 36px;
+                letter-spacing: 2px;
+                margin-bottom: 15px;
+            }
+            .text-content p {
+                font-size: 13px;
+                line-height: 1.6;
+            }
+            .text-content .question {
+                font-size: 18px;
+            }
+            .slideshow {
+                width: 100vw;
+                opacity: 0.4;
+            }
+            .back-link {
+                font-size: 13px;
+                padding: 8px 16px;
+            }
+            .video-overlay {
+                opacity: 0.3;
+            }
+            .music-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .text-content {
+                width: 92%;
+                right: 4%;
+                padding: 15px 18px;
+                max-height: 70vh;
+                top: 52%;
+            }
+            .text-content h1 {
+                font-size: 28px;
+                letter-spacing: 1px;
+                margin-bottom: 12px;
+            }
+            .text-content p {
+                font-size: 12px;
+                line-height: 1.5;
+                margin-bottom: 8px;
+            }
+            .text-content .question {
+                font-size: 15px;
+                margin-top: 12px;
+            }
+            .slideshow {
+                opacity: 0.3;
+            }
+            .music-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 18px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ФОН (bg2.png) ===== -->
+    <div class="background"></div>
+
+    <!-- ===== СМЕНЯЮЩИЕСЯ ФОНЫ (ТОЛЬКО СЛЕВА) ===== -->
+    <div class="slideshow" id="slideshow">
+        <div class="slide-layer active" id="slide1" style="background-image: url('images/bg-fragment21.png');"></div>
+        <div class="slide-layer hidden" id="slide2" style="background-image: url('images/bg-fragment22.png');"></div>
+    </div>
+
+    <!-- ===== ФУТАЖ ПОВЕРХ ===== -->
+    <div class="video-overlay">
+        <video autoplay loop muted playsinline>
+            <source src="videos/BreakoutParticles.mp4" type="video/mp4" />
+        </video>
+    </div>
+
+    <!-- ===== КНОПКА НАЗАД ===== -->
+    <a href="index.html" class="back-link">← Назад</a>
+
+    <!-- ===== КНОПКА МУЗЫКИ ===== -->
+    <button class="music-btn" id="musicBtn" title="Включить музыку">
+        <span id="musicIcon">🎵</span>
+    </button>
+
+    <!-- ===== ТЕКСТ СПРАВА ===== -->
+    <div class="text-content">
+        <h1>Обо <span>мне</span></h1>
+
+        <p>
+            Привет! Я <span>ChuperChaps</span>. Я люблю игру <span>Standoff 2</span>, а именно саундтреки и лор. И чтобы красиво оформить обложку для саундтрека, нужен фон, логотип… а главное — персонаж!
+        </p>
+
+        <div class="question">Что я делаю и как к этому пришёл?</div>
+
+        <p>
+            Я занимаюсь созданием поз персонажей <span>Standoff 2</span>, чтобы делать крутые рендеры. К этому я пришёл изначально из ютуба. Я хотел делать крутые и красивые анимации и развиваюсь в этом и сейчас. Самое простое и любимое для меня дело тогда — это выкладывать саундтреки. Я вырезал персонажей из пабликов и со всех возможных соцсетей. Но в один момент мне пришла мысль: «Если у меня нет материалов, то я создам их сам!» Я начал искать модельки из игры, начал пробовать и экспериментировать.
+        </p>
+
+        <div class="question">Как я начинал и чего добился сейчас?</div>
+
+        <p>
+            Я начинал делать всё в маленьком приложении на телефоне. И делал там я очень долго. Находил или просил у кого-нибудь модельки и дальше начинал делать позы. Сначала всё получалось нереалистично, немного неправильно, с мелкой заметной изюминкой новичка. Я старался и делал очень много: сначала просто персонажей без оружия, потом начал делать уже и с оружием — сначала делая позу, а потом уже подставляя оружие. Было сложно, я только учился.
+        </p>
+
+        <p>
+            Со временем я начал анализировать, как работают кости персонажей, и начал понимать, как люди передвигаются в жизни. Чтобы легче посмотреть и составить для себя образ, я когда-то вставал в нужную позу перед зеркалом, запоминая пальцы и расположение рук. В один момент у меня появился слабенький, но довольно работающий компьютер. Я скачал <span>Blender</span> и начал учиться ему. Изучал клавиши, действия, иногда с поиском в интернете. После двух дней изучения программы изнутри я сделал свой первый рендер на компьютере. Мне казалось, что это золотая жила, но очень многое мне предстояло узнавать и впереди.
+        </p>
+
+        <p>
+            Я начал узнавать про движки и их работу. Когда узнал о <span>Cycles</span>, я перешёл на него и рендерю только на нём. Научился правильно делать освещение, управлять камерой и даже использовать ноды. И даже их я до конца не изучил, просто потому что я не нуждаюсь в этом. Сейчас вот так выглядит мой обычный рендер персонажа.
+        </p>
+
+        <p>
+            Также я начал пробовать делать своих персонажей, изначально думая, что это будет как замена персонажам <span>Standoff 2</span>, так как Axlebolt не собирается пополнять сайт детализированными модельками. Я чаще работаю для себя, чтобы творить, и иногда некоторое может быть видно и в сети, например на обложках моих видео на YouTube-канале.
+        </p>
+    </div>
+
+    <script>
+        // =========================================================
+        // 0. ПРЕДЗАГРУЗКА
+        // =========================================================
+        const images = [
+            'images/bg-fragment21.png',
+            'images/bg-fragment22.png',
+            'images/bg-fragment23.png',
+            'images/bg-fragment24.png',
+            'images/bg-fragment25.png',
+            'images/bg-fragment26.png'
+        ];
+
+        images.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+
+        // =========================================================
+        // 1. ПЛАВНАЯ СМЕНА ФОНОВ (21-26)
+        // =========================================================
+        const slide1 = document.getElementById('slide1');
+        const slide2 = document.getElementById('slide2');
+        let currentIndex = 0;
+
+        slide2.style.backgroundImage = `url('${images[1]}')`;
+
+        function switchSlide() {
+            const nextIndex = (currentIndex + 1) % images.length;
+            
+            const active = slide1.classList.contains('active') ? slide1 : slide2;
+            const hidden = slide1.classList.contains('active') ? slide2 : slide1;
+            
+            hidden.style.backgroundImage = `url('${images[nextIndex]}')`;
+            
+            hidden.classList.remove('hidden');
+            hidden.classList.add('active');
+            active.classList.remove('active');
+            active.classList.add('hidden');
+            
+            currentIndex = nextIndex;
+        }
+
+        setInterval(switchSlide, 4000);
+
+        // =========================================================
+        // 2. МУЗЫКА
+        // =========================================================
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        let audio = null;
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            if (!audio) {
+                audio = new Audio('music/sound1.wav');
+                audio.loop = true;
+                audio.volume = 0.5;
+            }
+
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                musicIcon.textContent = '🎵';
+                musicBtn.classList.remove('playing');
+            } else {
+                audio.play().catch(e => {
+                    console.log('Автозапуск заблокирован, нажмите ещё раз');
+                });
+                isPlaying = true;
+                musicIcon.textContent = '🔊';
+                musicBtn.classList.add('playing');
+            }
+        });
+
+        // Автозапуск при первом клике на страницу (если нужно)
+        document.addEventListener('click', () => {
+            if (!audio && isPlaying) {
+                audio = new Audio('sound1.mp3');
+                audio.loop = true;
+                audio.volume = 0.5;
+                audio.play();
+            }
+        }, { once: true });
+    </script>
+
+</body>
+</html>

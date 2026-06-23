@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Портфолио | ChuperChaps</title>
+    
+    <style>
+        @font-face {
+            font-family: 'Bebas Neue';
+            src: url('fonts/bebasneuecyrillic.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Bebas Neue', 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            background: url('images/bg2.png') center center / cover no-repeat;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.5;
+        }
+
+        .video-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .slides-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 3;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 8% 0 0;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.7s ease;
+            opacity: 0;
+            transform: translateX(100%);
+            pointer-events: none;
+            overflow: visible;
+            gap: 40px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .slide-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw;
+            height: 56.25vw;
+            max-height: 100vh;
+            max-width: 177.78vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+            z-index: 0;
+        }
+
+        .text-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            max-width: 700px;
+            padding: 20px 10px 20px 0;
+            text-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 150px rgba(0, 0, 0, 0.7);
+            overflow: visible;
+        }
+
+        .text-content h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 70px;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            color: white;
+            text-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+        }
+
+        .text-content h1 span {
+            color: #8efa13;
+            text-shadow: 0 0 40px rgba(142, 250, 19, 0.3);
+        }
+
+        .text-content .subtitle {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 22px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+
+        .text-content p {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 18px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: #ffffff;
+            text-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+            margin-bottom: 12px;
+        }
+
+        .text-content p span {
+            color: #8efa13;
+        }
+
+        .text-content .big-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 44px;
+            letter-spacing: 3px;
+            color: #8efa13;
+            margin: 15px 0 10px 0;
+            text-shadow: 0 0 40px rgba(142, 250, 19, 0.2);
+        }
+
+        .btn-works {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 16px 50px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            letter-spacing: 3px;
+            color: white;
+            background: rgba(142, 250, 19, 0.15);
+            border: 2px solid rgba(142, 250, 19, 0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            pointer-events: auto;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .btn-works.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .btn-works:hover {
+            background: rgba(142, 250, 19, 0.25);
+            border-color: #8efa13;
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(142, 250, 19, 0.2);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 550px;
+            aspect-ratio: 16/9;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 10px 0;
+            background: rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .image-placeholder:hover img {
+            transform: scale(1.02);
+        }
+
+        .images-row {
+            display: flex;
+            gap: 20px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .images-row .image-placeholder {
+            flex: 1;
+            min-width: 150px;
+            max-width: 48%;
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            cursor: zoom-out;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+        }
+
+        .lightbox.active img {
+            transform: scale(1);
+        }
+
+        .lightbox .close-lightbox {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 40px;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .lightbox .close-lightbox:hover {
+            color: white;
+        }
+
+        .arrow {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 10;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .arrow:hover {
+            border-color: #8efa13;
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(142, 250, 19, 0.2);
+        }
+
+        .arrow.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .arrow-left {
+            right: 120px;
+        }
+
+        .indicator {
+            position: fixed;
+            bottom: 50px;
+            right: 50px;
+            z-index: 10;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        /* ===== РАЗДЕЛ "МОИ РАБОТЫ" ===== */
+        .works-top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 70px;
+            background-color: #18130EFF;
+            z-index: 15;
+            display: none;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .works-top-bar .logo {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .works-top-bar .logo img {
+            height: 35px;
+            width: auto;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .works-top-bar .dropdown-menu {
+            position: absolute;
+            top: 55px;
+            left: 0;
+            background: #18130EFF;
+            border-radius: 12px;
+            padding: 10px 0;
+            min-width: 200px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .works-top-bar .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .works-top-bar .dropdown-menu a {
+            display: block;
+            padding: 12px 24px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            border-left: 3px solid transparent;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+        }
+
+        .works-top-bar .dropdown-menu a:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border-left-color: #8efa13;
+        }
+
+        .works-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            flex-direction: column;
+            padding-top: 70px;
+            background: #0a0a0a;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .works-section.active {
+            display: flex;
+        }
+
+        .works-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            z-index: 2;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        .works-tabs .tab-btn {
+            padding: 14px 35px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .works-tabs .tab-btn:hover {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .works-tabs .tab-btn.active {
+            color: #8efa13;
+            border-color: #8efa13;
+            box-shadow: 0 0 30px rgba(142, 250, 19, 0.15);
+        }
+
+        .works-content {
+            width: 95vw;
+            max-width: 95vw;
+            height: 72vh;
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .works-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            overflow-y: auto;
+            align-content: flex-start;
+            justify-content: center;
+        }
+
+        .works-slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .works-slide .work-item {
+            width: calc(25% - 12px);
+            min-width: 170px;
+            flex: 1 1 calc(25% - 12px);
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .works-slide .work-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(142, 250, 19, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .works-slide .work-item .preview {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .works-slide .work-item .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .works-slide .work-item .title {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .works-slide .work-item .desc {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 4px;
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 1200px) {
+            .slide { padding: 0 5% 0 0; gap: 30px; }
+            .text-content h1 { font-size: 56px; }
+            .text-content p { font-size: 16px; }
+            .works-slide .work-item { flex: 1 1 calc(33.33% - 12px); max-width: 30%; }
+        }
+
+        @media (max-width: 992px) {
+            .slide { padding: 0 4% 0 0; gap: 25px; }
+            .text-content { max-width: 55%; }
+            .text-content h1 { font-size: 44px; }
+            .text-content p { font-size: 15px; }
+            .text-content .big-title { font-size: 34px; }
+            .works-slide .work-item { flex: 1 1 calc(50% - 10px); max-width: 45%; }
+            .works-tabs .tab-btn { font-size: 18px; padding: 12px 25px; }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 0 4%;
+                padding-top: 70px;
+                gap: 20px;
+            }
+            .text-content {
+                max-width: 100%;
+                width: 100%;
+                padding: 20px;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(10px);
+                border-radius: 16px;
+                text-align: center;
+            }
+            .text-content h1 { font-size: 34px; }
+            .text-content p { font-size: 13px; text-align: left; }
+            .text-content .subtitle { font-size: 14px; text-align: center; }
+            .text-content .big-title { font-size: 28px; text-align: center; }
+            .images-row { flex-direction: column; align-items: center; }
+            .images-row .image-placeholder { max-width: 100%; width: 100%; }
+            .arrow { width: 50px; height: 50px; font-size: 22px; bottom: 20px; }
+            .arrow-left { right: 90px; }
+            .indicator { bottom: 30px; right: 30px; font-size: 12px; }
+            .btn-works { font-size: 18px; padding: 12px 30px; }
+            .works-top-bar { padding: 0 20px; height: 60px; }
+            .works-top-bar .logo img { height: 25px; }
+            .works-content { width: 98vw; height: 55vh; }
+            .works-slide .work-item { flex: 1 1 calc(50% - 10px); max-width: 45%; padding: 10px; }
+            .works-tabs .tab-btn { font-size: 16px; padding: 10px 18px; }
+            .works-section { padding-top: 60px; }
+            .back-link { font-size: 13px; padding: 8px 16px; }
+            .video-overlay { opacity: 0.3; }
+            .lightbox .close-lightbox { top: 20px; right: 25px; font-size: 30px; }
+        }
+
+        @media (max-width: 480px) {
+            .text-content { padding: 15px; }
+            .text-content h1 { font-size: 26px; }
+            .text-content p { font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
+            .text-content .subtitle { font-size: 12px; }
+            .text-content .big-title { font-size: 22px; }
+            .btn-works { font-size: 16px; padding: 10px 24px; }
+            .works-content { height: 45vh; width: 100vw; border-radius: 0; }
+            .works-slide .work-item { flex: 1 1 100%; max-width: 100%; padding: 10px; }
+            .works-slide { padding: 12px; gap: 12px; }
+            .works-tabs .tab-btn { font-size: 13px; padding: 8px 14px; }
+            .arrow { width: 44px; height: 44px; font-size: 18px; bottom: 15px; right: 15px; }
+            .arrow-left { right: 75px; }
+            .indicator { bottom: 25px; right: 25px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ФОН ===== -->
+    <div class="background"></div>
+
+    <!-- ===== ФУТАЖ ===== -->
+    <div class="video-overlay">
+        <video autoplay loop muted playsinline>
+            <source src="videos/BreakoutParticles.mp4" type="video/mp4" />
+        </video>
+    </div>
+
+    <!-- ===== КНОПКА НАЗАД ===== -->
+    <a href="index.html" class="back-link">← Назад</a>
+
+    <!-- ===== СЛАЙДЫ ===== -->
+    <div class="slides-wrapper" id="slidesWrapper">
+
+        <div class="slide active" data-index="0">
+            <div class="slide-bg" style="background-image: url('images/bg-fragment31.png');"></div>
+            <div class="text-content">
+                <h1>Порт<span>фолио</span></h1>
+                <div class="subtitle">ChuperChaps — 3D Artist (Standoff 2)</div>
+                <p><span>Специализация:</span> позирование персонажей и дизайн.</p>
+                <p>Работаю в <span>Blender</span>. Освоил программу за полгода, но это не первый мой опыт в 3D — в пространстве я более 3,5 лет, поэтому прогресс идёт быстро. В основе подхода лежит анализ скелета персонажей: я тестирую различные положения костей, чтобы найти максимально выразительный и естественный вариант позы.</p>
+                <p>Параллельно занимаюсь дизайном: от аватарок до превью. Моя философия — не в сложности работы, а в балансе композиции и едином стиле. Умею расставлять акценты так, чтобы зритель фокусировался на нужных деталях.</p>
+                <p><span>Пример:</span> визуал для валюты (голды) в Standoff 2.</p>
+                <div class="image-placeholder" id="image1">
+                    <img src="images/gold_visual.png" alt="Gold Visual" />
+                </div>
+                <p style="font-size: 14px; opacity: 0.7;">Здесь я подчеркнул ценность ресурса через цветовой баланс и стилистику игры.</p>
+            </div>
+        </div>
+
+        <div class="slide" data-index="1">
+            <div class="slide-bg" style="background-image: url('images/bg-fragment32.png');"></div>
+            <div class="text-content">
+                <div class="big-title">Альтернативные варианты в других стилях</div>
+                <p style="font-size: 14px; opacity: 0.5; margin-bottom: 10px;">[вставьте описание или ссылки]</p>
+                <div class="images-row">
+                    <div class="image-placeholder" id="image2">
+                        <img src="images/variant_1.png" alt="Variant 1" />
+                    </div>
+                    <div class="image-placeholder" id="image3">
+                        <img src="images/variant_2.png" alt="Variant 2" />
+                    </div>
+                </div>
+                <p>Моя ключевая особенность — <span>внимание к микродеталям</span>. Это позволяет не копировать, а переосмысливать и создавать свежие решения.</p>
+                <button class="btn-works" id="showWorksBtn">Мои работы →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LIGHTBOX ===== -->
+    <div class="lightbox" id="lightbox">
+        <span class="close-lightbox" id="closeLightbox">✕</span>
+        <img id="lightboxImage" src="" alt="Увеличенное изображение" />
+    </div>
+
+    <!-- ===== ИНДИКАТОР ===== -->
+    <div class="indicator" id="indicator">1 / 2</div>
+
+    <!-- ===== СТРЕЛКИ ===== -->
+    <button class="arrow" id="arrowRight" title="Следующая страница">→</button>
+    <button class="arrow arrow-left hidden" id="arrowLeft" title="Предыдущая страница">←</button>
+
+    <!-- =========================================================
+    РАЗДЕЛ "МОИ РАБОТЫ"
+    ========================================================= -->
+
+    <div class="works-top-bar" id="worksTopBar">
+        <div class="logo" id="worksLogo">
+            <img src="images/logo1.png" alt="ChuperChaps" id="worksLogoImage" />
+            <div class="dropdown-menu" id="worksDropdownMenu">
+                <a href="index.html">Главная</a>
+                <a href="about-me.html">Обо мне</a>
+                <a href="#" onclick="closeWorks()">Портфолио</a>
+                <a href="3D.html">3D</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="works-section" id="worksSection">
+
+        <div class="works-tabs" id="worksTabs">
+            <button class="tab-btn active" data-tab="0">Рендеры персонажей</button>
+            <button class="tab-btn" data-tab="1">Свои персонажи</button>
+            <button class="tab-btn" data-tab="2">Старые работы</button>
+        </div>
+
+        <div class="works-content" id="worksContent">
+
+            <!-- ===== РЕНДЕРЫ ПЕРСОНАЖЕЙ (19 работ) ===== -->
+            <div class="works-slide active" data-index="0">
+                <div class="work-item"><div class="preview"><img src="images/works/render1.png" alt="render1" /></div><div class="title">render1</div><div class="desc">Рендер персонажа Adam</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render2.png" alt="render2" /></div><div class="title">render2</div><div class="desc">Рендер персонажа Adam</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render3.png" alt="render3" /></div><div class="title">render3</div><div class="desc">Рендер персонажа SIG4 Zombie</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render4.png" alt="render4" /></div><div class="title">render4</div><div class="desc">Рендер персонажа Adam</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render5.png" alt="render5" /></div><div class="title">render5</div><div class="desc">Рендер персонажа Adam</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render6.png" alt="render6" /></div><div class="title">render6</div><div class="desc">Рендер персонажа Phoenix</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render7.png" alt="render7" /></div><div class="title">render7</div><div class="desc">Рендер персонажа Phoenix</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render8.png" alt="render8" /></div><div class="title">render8</div><div class="desc">Рендер персонажа Phoenix</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render9.png" alt="render9" /></div><div class="title">render9</div><div class="desc">Рендер персонажа Hammer</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render10.png" alt="render10" /></div><div class="title">render10</div><div class="desc">Рендер персонажа Hammer</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render11.png" alt="render11" /></div><div class="title">render11</div><div class="desc">Рендер персонажа Insurgent</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render12.png" alt="render12" /></div><div class="title">render12</div><div class="desc">Рендер персонажа Insurgent</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render13.png" alt="render13" /></div><div class="title">render13</div><div class="desc">Рендер персонажа Insurgent</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render14.png" alt="render14" /></div><div class="title">render14</div><div class="desc">Рендер персонажа MNQ</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render15.png" alt="render15" /></div><div class="title">render15</div><div class="desc">Рендер персонажа MNQ</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render16.png" alt="render16" /></div><div class="title">render16</div><div class="desc">Рендер персонажа RIA</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render17.png" alt="render17" /></div><div class="title">render17</div><div class="desc">Рендер персонажа SAF</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render18.png" alt="render18" /></div><div class="title">render18</div><div class="desc">Рендер персонажа Insurgent</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/render19.png" alt="render19" /></div><div class="title">render19</div><div class="desc">Рендер персонажа Insurgent</div></div>
+            </div>
+
+            <!-- ===== СВОИ ПЕРСОНАЖИ (7 работ) ===== -->
+            <div class="works-slide" data-index="1">
+                <div class="work-item"><div class="preview"><img src="images/works/mychar1-1.jpg" alt="mychar1-1" /></div><div class="title">mychar1-1</div><div class="desc">Мой персонаж Cottomoun</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar1-2.jpg" alt="mychar1-2" /></div><div class="title">mychar1-2</div><div class="desc">Мой персонаж Cottomoun</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar2-1.png" alt="mychar2-1" /></div><div class="title">mychar2-1</div><div class="desc">Мой персонаж EIU</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar2-2.png" alt="mychar2-2" /></div><div class="title">mychar2-2</div><div class="desc">Мой персонаж EIU</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar2-3.png" alt="mychar2-3" /></div><div class="title">mychar2-3</div><div class="desc">Мой персонаж EIU</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar3-1.png" alt="mychar3-1" /></div><div class="title">mychar3-1</div><div class="desc">Мой персонаж EIU</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/mychar4-1.png" alt="mychar4-1" /></div><div class="title">mychar4-1</div><div class="desc">Мой персонаж EIU</div></div>
+            </div>
+
+            <!-- ===== СТАРЫЕ РАБОТЫ (10 работ) ===== -->
+            <div class="works-slide" data-index="2">
+                <div class="work-item"><div class="preview"><img src="images/works/old1.png" alt="old1" /></div><div class="title">old1</div><div class="desc">Старая работа Adam</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old2.png" alt="old2" /></div><div class="title">old2</div><div class="desc">Старая работа RIA</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old3.png" alt="old3" /></div><div class="title">old3</div><div class="desc">Старая работа Phoenix</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old4.png" alt="old4" /></div><div class="title">old4</div><div class="desc">Старая работа Redhound</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old5.png" alt="old5" /></div><div class="title">old5</div><div class="desc">Старая работа NY Redhound</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old6.png" alt="old6" /></div><div class="title">old6</div><div class="desc">Старая работа SM</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old7.png" alt="old7" /></div><div class="title">old7</div><div class="desc">Старая работа SM</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old8.png" alt="old8" /></div><div class="title">old8</div><div class="desc">Старая работа SM</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old9.png" alt="old9" /></div><div class="title">old9</div><div class="desc">Старая работа SM</div></div>
+                <div class="work-item"><div class="preview"><img src="images/works/old10.png" alt="old10" /></div><div class="title">old10</div><div class="desc">Старая работа Snowman</div></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. ПЕРЕКЛЮЧЕНИЕ СЛАЙДОВ
+        // =========================================================
+        const slides = document.querySelectorAll('.slide');
+        const arrowRight = document.getElementById('arrowRight');
+        const arrowLeft = document.getElementById('arrowLeft');
+        const indicator = document.getElementById('indicator');
+        const btnWorks = document.getElementById('showWorksBtn');
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+
+        function goToSlide(index) {
+            slides.forEach(s => {
+                s.classList.remove('active', 'prev');
+            });
+
+            slides[index].classList.add('active');
+
+            const prevIndex = (index - 1 + totalSlides) % totalSlides;
+            slides[prevIndex].classList.add('prev');
+
+            indicator.textContent = `${index + 1} / ${totalSlides}`;
+
+            arrowLeft.classList.toggle('hidden', index === 0);
+            arrowRight.classList.toggle('hidden', index === totalSlides - 1);
+
+            if (index === 1) {
+                btnWorks.classList.add('visible');
+            } else {
+                btnWorks.classList.remove('visible');
+            }
+
+            currentIndex = index;
+        }
+
+        arrowRight.addEventListener('click', () => {
+            if (currentIndex < totalSlides - 1) {
+                goToSlide(currentIndex + 1);
+            }
+        });
+
+        arrowLeft.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                goToSlide(currentIndex - 1);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') arrowRight.click();
+            else if (e.key === 'ArrowLeft') arrowLeft.click();
+            else if (e.key === 'Escape') closeLightbox();
+        });
+
+        // =========================================================
+        // 2. LIGHTBOX
+        // =========================================================
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const closeLightboxBtn = document.getElementById('closeLightbox');
+
+        function openLightbox(src) {
+            lightboxImage.src = src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        closeLightboxBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        document.querySelectorAll('.work-item .preview img, .image-placeholder img').forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                openLightbox(this.src);
+            });
+        });
+
+        // =========================================================
+        // 3. КНОПКА "МОИ РАБОТЫ"
+        // =========================================================
+        const showWorksBtn = document.getElementById('showWorksBtn');
+        const worksSection = document.getElementById('worksSection');
+        const slidesWrapper = document.getElementById('slidesWrapper');
+        const arrows = document.querySelectorAll('.arrow');
+        const indicatorEl = document.getElementById('indicator');
+        const worksTopBar = document.getElementById('worksTopBar');
+
+        showWorksBtn.addEventListener('click', () => {
+            slidesWrapper.style.display = 'none';
+            arrows.forEach(a => a.style.display = 'none');
+            indicatorEl.style.display = 'none';
+            worksTopBar.style.display = 'flex';
+            worksSection.classList.add('active');
+        });
+
+        // =========================================================
+        // 4. ЗАКРЫТИЕ РАЗДЕЛА
+        // =========================================================
+        function closeWorks() {
+            const worksSection = document.getElementById('worksSection');
+            const slidesWrapper = document.getElementById('slidesWrapper');
+            const arrows = document.querySelectorAll('.arrow');
+            const indicatorEl = document.getElementById('indicator');
+            const btnWorks = document.getElementById('showWorksBtn');
+            const worksTopBar = document.getElementById('worksTopBar');
+
+            worksSection.classList.remove('active');
+            slidesWrapper.style.display = 'block';
+            arrows.forEach(a => a.style.display = 'flex');
+            indicatorEl.style.display = 'block';
+            worksTopBar.style.display = 'none';
+
+            if (currentIndex === 1) {
+                btnWorks.classList.add('visible');
+            }
+        }
+
+        window.closeWorks = closeWorks;
+
+        // =========================================================
+        // 5. МЕНЮ НА ЛОГОТИПЕ
+        // =========================================================
+        const worksLogo = document.getElementById('worksLogo');
+        const worksDropdownMenu = document.getElementById('worksDropdownMenu');
+        const worksLogoImage = document.getElementById('worksLogoImage');
+        const worksHoverImage = 'images/logo2.png';
+        const worksOriginalImage = worksLogoImage.src;
+
+        worksLogo.addEventListener('click', (event) => {
+            event.stopPropagation();
+            worksDropdownMenu.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            worksDropdownMenu.classList.remove('active');
+        });
+
+        worksDropdownMenu.addEventListener('click', (event) => {
+            event.stopPropagation();
+        });
+
+        worksLogoImage.addEventListener('mouseenter', () => {
+            worksLogoImage.src = worksHoverImage;
+        });
+
+        worksLogoImage.addEventListener('mouseleave', () => {
+            worksLogoImage.src = worksOriginalImage;
+        });
+
+        // =========================================================
+        // 6. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+        // =========================================================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const workSlides = document.querySelectorAll('.works-slide');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabIndex = parseInt(this.dataset.tab);
+
+                tabBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                workSlides.forEach(s => s.classList.remove('active'));
+                workSlides[tabIndex].classList.add('active');
+            });
+        });
+    </script>
+
+</body>
+</html>
